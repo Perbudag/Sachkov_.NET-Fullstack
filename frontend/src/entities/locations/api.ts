@@ -38,4 +38,10 @@ export const locationsApi = {
 
     return response.data;
   },
+
+  remove: async (id: string) => {
+    const response = await apiClient.delete<string>(`/locations/${id}`);
+
+    return response.data;
+  },
 };

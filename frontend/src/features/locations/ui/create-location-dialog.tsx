@@ -29,7 +29,7 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import React from "react";
-import { useCreateLocation } from "../use-create-location";
+import { useCreateLocation } from "../hooks/use-create-location";
 import { isEnvelopeError } from "@/shared/api/axios-instance";
 import { mapCreateLocationErrorsToForm } from "../map-create-location-errors";
 import { toast } from "sonner";

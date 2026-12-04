@@ -1,14 +1,21 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { locationsApi, LocationsTable } from "@/entities/locations";
+import {
+  locationsApi,
+  LocationsTable,
+  LocationTableItem,
+} from "@/entities/locations";
 import { PagePagination } from "@/features/pagination";
 import { QueryState } from "@/shared/components/query-state";
 import { Button } from "@/shared/components/ui/button";
-import { CreateLocationDialog } from "@/features/locations";
+import {
+  CreateLocationDialog,
+  RemoveLocationDialog,
+} from "@/features/locations";
 import React from "react";
 
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 14;
 
 type LocationsListProps = {
   page: number;
@@ -30,18 +37,26 @@ export function LocationsList({ page }: LocationsListProps) {
     (pageResult?.totalCount ?? 0) / (pageResult?.pageSize ?? 1),
   );
 
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [createIsOpen, setCreateIsOpen] = React.useState(false);
+  const [selectedItemForRemove, setSelectedItemForRemove] =
+    React.useState<LocationTableItem>();
 
   return (
     <div className="flex flex-col p-5">
       <div className="flex flex-row justify-end mb-3">
-        <Button size="sm" onClick={() => setIsOpen(true)}>
+        <Button size="sm" onClick={() => setCreateIsOpen(true)}>
           Создать
         </Button>
       </div>
 
       <div className="overflow-hidden rounded-xl border">
-        {locations.length > 0 && <LocationsTable locations={locations} />}
+        {locations.length > 0 && (
+          <LocationsTable
+            onEdit={(item) => setCreateIsOpen(true)}
+            onRemove={(item) => setSelectedItemForRemove(item)}
+            locations={locations}
+          />
+        )}
         <QueryState
           isLoading={isLoading}
           error={error}
@@ -52,8 +67,14 @@ export function LocationsList({ page }: LocationsListProps) {
       <PagePagination page={page} pagesCount={pagesCount} />
 
       <CreateLocationDialog
-        open={isOpen}
-        onOpenChange={(open) => setIsOpen(open)}
+        open={createIsOpen}
+        onOpenChange={(open) => setCreateIsOpen(open)}
+      />
+
+      <RemoveLocationDialog
+        open={selectedItemForRemove != undefined}
+        onOpenChange={(open) => !open && setSelectedItemForRemove(undefined)}
+        selectedItem={selectedItemForRemove!}
       />
     </div>
   );

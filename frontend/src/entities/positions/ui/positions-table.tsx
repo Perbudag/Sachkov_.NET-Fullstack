@@ -7,14 +7,23 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { PositionsTableItem } from "../types";
+import { Spinner } from "@/shared/components/ui/spinner";
+import { Ref } from "react";
 
 export type PositionTableProps = {
   positions: PositionsTableItem[];
+  cursorRef: Ref<HTMLDivElement>;
+  isFetching: boolean;
 };
 
-export function PositionsTable({ positions }: PositionTableProps) {
+export function PositionsTable({
+  positions,
+  cursorRef,
+  isFetching,
+  ...props
+}: PositionTableProps & React.ComponentProps<"div">) {
   return (
-    <div className="min-h-0 flex-1">
+    <div {...props} className="min-h-0 flex-1">
       <Table containerClassName="h-full overflow-auto">
         <TableHeader className="sticky top-0 z-10 bg-background">
           <TableRow>
@@ -29,6 +38,16 @@ export function PositionsTable({ positions }: PositionTableProps) {
               <TableCell>{position.name}</TableCell>
             </TableRow>
           ))}
+          <TableRow>
+            <TableCell colSpan={2} className="text-center">
+              <div
+                ref={cursorRef}
+                className="flex flex-row items-center justify-center text-2xl font-semibold"
+              >
+                {isFetching && <Spinner />}
+              </div>
+            </TableCell>
+          </TableRow>
         </TableBody>
       </Table>
     </div>

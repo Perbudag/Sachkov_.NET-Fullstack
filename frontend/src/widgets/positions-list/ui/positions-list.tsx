@@ -1,52 +1,61 @@
 import {
   PositionsTable,
-  PositionsTableItem,
   PositionApi,
+  PositionsQueryOptions,
 } from "@/entities/positions";
 import { QueryState } from "@/shared/components/query-state";
+import { Spinner } from "@/shared/components/ui/spinner";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { Ref, useCallback } from "react";
 
 const PAGE_SIZE = 20;
 
 export function PositionsList() {
-  // const { data, isLoading, error } = useInfiniteQuery({
-  //   queryFn: ({ pageParam, signal }) =>
-  //     PositionApi.getPositions(
-  //       { page: pageParam ?? 1, pageSize: PAGE_SIZE },
-  //       signal,
-  //     ),
-  //   initialPageParam: 1,
-  //   getNextPageParam: (response) => {
-  //     if (!response) return undefined;
+  const {
+    data,
+    isPending,
+    error,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  } = useInfiniteQuery(
+    PositionsQueryOptions.getPositionsInfiniteOptions({ pageSize: PAGE_SIZE }),
+  );
 
-  //     const pageCount = Math.ceil(
-  //       (response?.totalCount ?? 0) / (response?.pageSize ?? 1),
-  //     );
+  const cursorRef: Ref<HTMLDivElement> = useCallback(
+    (el) => {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+          }
+        },
+        { threshold: 0.5 },
+      );
 
-  //     if (response.pageNumber > pageCount) return undefined;
+      if (el) {
+        observer.observe(el);
 
-  //     return response.pageNumber + 1;
-  //   },
-  //   select: (data) => {
-  //     console.log(data);
-  //     return data.pages.flatMap((page) => page.value);
-  //   },
-  //   queryKey: ["PositionList"],
-  // });
-
-  const { data, isLoading, error } = useQuery({
-    queryFn: ({ signal }) => PositionApi.getPositions(signal),
-    queryKey: ["PositionList"],
-  });
+        return () => observer.disconnect();
+      }
+    },
+    [fetchNextPage, hasNextPage, isFetchingNextPage],
+  );
 
   const positions = data ?? [];
 
   return (
     <div className="flex min-h-0 flex-1 flex-col p-5">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        {positions.length > 0 && <PositionsTable positions={positions} />}
+        {positions.length > 0 && (
+          <PositionsTable
+            isFetching={isFetchingNextPage}
+            cursorRef={cursorRef}
+            positions={positions}
+          />
+        )}
         <QueryState
-          isLoading={isLoading}
+          isLoading={isPending}
           error={error}
           isEmpty={positions.length === 0}
         />

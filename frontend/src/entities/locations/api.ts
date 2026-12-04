@@ -1,6 +1,6 @@
 import { apiClient } from "@/shared/api/axios-instance";
 import { PageResult } from "@/shared/types/page-result.type";
-import { LocationListItem } from "./types";
+import { LocationTableItem } from "./types";
 import type { Address } from "@/shared/types/dto/address.type";
 
 export type GetLocationsListPageRequest = {
@@ -22,7 +22,7 @@ export const locationsApi = {
     request: GetLocationsListPageRequest,
     signal?: AbortSignal,
   ) => {
-    const response = await apiClient.get<PageResult<LocationListItem[]>>(
+    const response = await apiClient.get<PageResult<LocationTableItem[]>>(
       "/locations",
       {
         params: request,

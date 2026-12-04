@@ -2,7 +2,6 @@
 using DirectoryService.Contracts.Positions;
 using DirectoryService.Core.Abstractions.Database;
 using Microsoft.EntityFrameworkCore;
-using Shared;
 using Shared.Core.CQRS;
 using Shared.Kernel;
 
@@ -20,6 +19,9 @@ internal class GetAllPositionsHandler : IQueryHandler<PositionDto[], GetAllPosit
     public async Task<Result<PositionDto[], Failure>> HandleAsync(GetAllPositionsQuery query, CancellationToken cancellationToken)
     {
         var responses = await _context.PositionsRead
+            .OrderBy(p => p.Id)
+            .Where(p => p.Id > (query.Cursor ?? Guid.Empty))
+            .Take(query.PageSize)
             .Select(p => new PositionDto(
                 Id: p.Id,
                 Name: p.Name.ToString())

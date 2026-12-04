@@ -2,13 +2,8 @@
 
 import React from "react";
 import { routes } from "../../shared/routers";
+import { PositionsList } from "@/widgets/positions-list";
 
 export default function positions() {
-  return (
-    <div className="flex justify-center">
-      <h1 className="text-4xl font-bold tracking-tight">
-        {routes.directoryService.positions.title}
-      </h1>
-    </div>
-  );
+  return <PositionsList />;
 }

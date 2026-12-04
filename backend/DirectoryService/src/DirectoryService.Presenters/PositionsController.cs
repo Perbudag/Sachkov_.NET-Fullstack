@@ -18,9 +18,10 @@ public class PositionsController : ControllerBase
     [HttpGet]
     public async Task<EndpointResult<PositionDto[]>> GetAll(
         [FromServices] ISender sender,
+        [FromQuery] GetAllPositionsRequest request,
         CancellationToken cancellationToken = default)
     {
-        return await sender.SendAsync(new GetAllPositionsQuery(), cancellationToken);
+        return await sender.SendAsync((GetAllPositionsQuery)request, cancellationToken);
     }
 
 

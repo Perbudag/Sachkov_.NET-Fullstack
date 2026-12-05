@@ -1,5 +1,6 @@
-import { locationsApi, LocationTableItem } from "@/entities/locations";
-import { PositionApi } from "@/entities/positions";
+"use client";
+
+import { LocationsApi, LocationTableItem } from "@/entities/locations";
 import {
   AlertDialog,
   AlertDialogAction,

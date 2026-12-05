@@ -7,7 +7,7 @@ const postalCodePattern = /^[0-9|A-Z| |-]{4,8}$/;
 const namePattern = /^[а-я|А-Я|a-z|A-Z|ё|\- ]+$/;
 const numberPattern = /^[0-9|а-я|a-z]+$/;
 
-export const createLocationSchema = z.object({
+export const locationFormSchema = z.object({
   name: requiredText("Название")
     .min(2, 'Поле "Название" должно содержать не менее 2 символов')
     .max(150, 'Поле "Название" должно содержать не более 150 символов'),
@@ -48,5 +48,5 @@ export const createLocationSchema = z.object({
   }),
 });
 
-export type CreateLocationFormValues = z.input<typeof createLocationSchema>;
-export type CreateLocationSubmission = z.output<typeof createLocationSchema>;
+export type LocationFormValues = z.input<typeof locationFormSchema>;
+export type LocationFormSubmission = z.output<typeof locationFormSchema>;

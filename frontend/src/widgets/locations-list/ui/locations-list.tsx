@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
-  locationsApi,
+  LocationsApi,
+  LocationsQueryOptions,
   LocationsTable,
   LocationTableItem,
 } from "@/entities/locations";
@@ -12,6 +13,7 @@ import { Button } from "@/shared/components/ui/button";
 import {
   CreateLocationDialog,
   RemoveLocationDialog,
+  UpdateLocationDialog,
 } from "@/features/locations";
 import React from "react";
 
@@ -26,11 +28,9 @@ export function LocationsList({ page }: LocationsListProps) {
     data: pageResult,
     isLoading,
     error,
-  } = useQuery({
-    queryFn: ({ signal }) =>
-      locationsApi.getListPage({ page, pageSize: PAGE_SIZE }, signal),
-    queryKey: ["LocationItems", { page }],
-  });
+  } = useQuery(
+    LocationsQueryOptions.getListPageOptions({ page, pageSize: PAGE_SIZE }),
+  );
 
   const locations = pageResult?.value ?? [];
   const pagesCount = Math.ceil(
@@ -38,6 +38,8 @@ export function LocationsList({ page }: LocationsListProps) {
   );
 
   const [createIsOpen, setCreateIsOpen] = React.useState(false);
+  const [selectedItemForUpdate, setSelectedItemForUpdate] =
+    React.useState<LocationTableItem>();
   const [selectedItemForRemove, setSelectedItemForRemove] =
     React.useState<LocationTableItem>();
 
@@ -52,7 +54,7 @@ export function LocationsList({ page }: LocationsListProps) {
       <div className="overflow-hidden rounded-xl border">
         {locations.length > 0 && (
           <LocationsTable
-            onEdit={(item) => setCreateIsOpen(true)}
+            onEdit={(item) => setSelectedItemForUpdate(item)}
             onRemove={(item) => setSelectedItemForRemove(item)}
             locations={locations}
           />
@@ -69,6 +71,12 @@ export function LocationsList({ page }: LocationsListProps) {
       <CreateLocationDialog
         open={createIsOpen}
         onOpenChange={(open) => setCreateIsOpen(open)}
+      />
+
+      <UpdateLocationDialog
+        open={selectedItemForUpdate != undefined}
+        onOpenChange={(open) => !open && setSelectedItemForUpdate(undefined)}
+        selectedItem={selectedItemForUpdate!}
       />
 
       <RemoveLocationDialog

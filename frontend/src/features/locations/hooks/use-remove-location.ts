@@ -1,4 +1,4 @@
-import { locationsApi } from "@/entities/locations";
+import { LocationsQueryOptions } from "@/entities/locations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -6,10 +6,7 @@ export function useRemoveLocation() {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
-    mutationFn: locationsApi.remove,
-    onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["LocationItems"] });
-    },
+    ...LocationsQueryOptions.removeOptions(queryClient),
     onSuccess: () => {
       toast.success("Локация удалена");
     },

@@ -73,11 +73,13 @@ export function LocationsList({ page }: LocationsListProps) {
         onOpenChange={(open) => setCreateIsOpen(open)}
       />
 
-      <UpdateLocationDialog
-        open={selectedItemForUpdate != undefined}
-        onOpenChange={(open) => !open && setSelectedItemForUpdate(undefined)}
-        selectedItem={selectedItemForUpdate!}
-      />
+      {selectedItemForUpdate && (
+        <UpdateLocationDialog
+          open={selectedItemForUpdate != undefined}
+          onOpenChange={(open) => !open && setSelectedItemForUpdate(undefined)}
+          selectedItem={selectedItemForUpdate!}
+        />
+      )}
 
       <RemoveLocationDialog
         open={selectedItemForRemove != undefined}

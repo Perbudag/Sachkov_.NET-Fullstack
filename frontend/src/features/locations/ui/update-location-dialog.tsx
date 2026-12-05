@@ -49,14 +49,11 @@ export function UpdateLocationDialog({
   const { updateLocation, isPending } = useUpdateLocation();
   const form = useForm<LocationFormValues, unknown, LocationFormSubmission>({
     resolver: zodResolver(locationFormSchema),
-    defaultValues: selectedLocation ?? {},
+    defaultValues: {
+      name: selectedLocation.name,
+      address: selectedLocation.address,
+    },
   });
-
-  useEffect(() => {
-    if (selectedLocation) {
-      form.reset(selectedLocation);
-    }
-  }, [selectedLocation]);
 
   const onSubmit = (values: LocationFormSubmission) => {
     updateLocation(

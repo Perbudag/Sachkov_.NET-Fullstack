@@ -58,7 +58,13 @@ export function RemoveLocationDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Нет</AlertDialogCancel>
-          <AlertDialogAction onClick={onRemove}>Да</AlertDialogAction>
+          <AlertDialogAction
+            onClick={onRemove}
+            variant="destructive"
+            disabled={isPending}
+          >
+            Да
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

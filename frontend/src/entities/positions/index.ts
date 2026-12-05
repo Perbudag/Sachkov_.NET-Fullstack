@@ -1,4 +1,5 @@
-export type { PositionsTableItem } from "./types";
-export type { PositionTableProps } from "./ui/positions-table";
+export type { PositionTableItem } from "./types";
+export type { PositionsTableProps } from "./ui/positions-table";
 export { PositionsTable } from "./ui/positions-table";
-export { PositionApi, PositionsQueryOptions } from "./api";
+export { PositionsApi, PositionsQueryOptions } from "./api";
+export { usePositionList } from "./hooks/use-positions-list";

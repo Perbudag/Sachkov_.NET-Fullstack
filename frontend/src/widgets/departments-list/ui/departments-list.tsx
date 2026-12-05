@@ -1,7 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { departmentsApi, DepartmentsTable } from "@/entities/departments";
+import {
+  DepartmentsTable,
+  useDepartmentList,
+} from "@/entities/departments";
 import { PagePagination } from "@/features/pagination";
 import { QueryState } from "@/shared/components/query-state";
 
@@ -12,16 +14,15 @@ type DepartmentsListProps = {
 };
 
 export function DepartmentsList({ page }: DepartmentsListProps) {
-  const { data: pageResult, isLoading, error } = useQuery({
-    queryFn: ({ signal }) =>
-      departmentsApi.getDepartmentsListPage({ page, pageSize: PAGE_SIZE }, signal),
-    queryKey: ["DepartmentItems", { page }],
+  const {
+    departments,
+    pagesCount,
+    isLoading,
+    error,
+  } = useDepartmentList({
+    page,
+    pageSize: PAGE_SIZE,
   });
-
-  const departments = pageResult?.value ?? [];
-  const pagesCount = Math.ceil(
-    (pageResult?.totalCount ?? 0) / (pageResult?.pageSize ?? 1),
-  );
 
   return (
     <div className="flex flex-col p-5">

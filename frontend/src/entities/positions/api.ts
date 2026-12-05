@@ -1,16 +1,15 @@
 import { apiClient } from "@/shared/api/axios-instance";
-import { PageResult } from "@/shared/types/page-result.type";
-import { PositionsTableItem } from "./types";
+import { PositionTableItem } from "./types";
 import { infiniteQueryOptions } from "@tanstack/react-query";
 
-export type GetPositionsRequest = {
+export type GetListRequest = {
   cursor?: string;
   pageSize: number;
 };
 
-export const PositionApi = {
-  getPositions: async (request: GetPositionsRequest, signal: AbortSignal) => {
-    const response = await apiClient.get<PositionsTableItem[]>("/positions", {
+export const PositionsApi = {
+  getList: async (request: GetListRequest, signal: AbortSignal) => {
+    const response = await apiClient.get<PositionTableItem[]>("/positions", {
       params: request,
       signal: signal,
     });
@@ -22,10 +21,10 @@ export const PositionApi = {
 export const PositionsQueryOptions = {
   baseKey: "PositionList",
 
-  getPositionsInfiniteOptions: ({ pageSize }: { pageSize: number }) => {
+  getListInfiniteOptions: ({ pageSize }: { pageSize: number }) => {
     return infiniteQueryOptions({
       queryFn: ({ pageParam, signal }) =>
-        PositionApi.getPositions(
+        PositionsApi.getList(
           { cursor: pageParam, pageSize: pageSize },
           signal,
         ),

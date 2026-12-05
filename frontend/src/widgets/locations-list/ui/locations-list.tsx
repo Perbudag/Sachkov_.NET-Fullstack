@@ -6,6 +6,7 @@ import {
   LocationsQueryOptions,
   LocationsTable,
   LocationTableItem,
+  useLocationList,
 } from "@/entities/locations";
 import { PagePagination } from "@/features/pagination";
 import { QueryState } from "@/shared/components/query-state";
@@ -24,18 +25,10 @@ type LocationsListProps = {
 };
 
 export function LocationsList({ page }: LocationsListProps) {
-  const {
-    data: pageResult,
-    isLoading,
-    error,
-  } = useQuery(
-    LocationsQueryOptions.getListPageOptions({ page, pageSize: PAGE_SIZE }),
-  );
-
-  const locations = pageResult?.value ?? [];
-  const pagesCount = Math.ceil(
-    (pageResult?.totalCount ?? 0) / (pageResult?.pageSize ?? 1),
-  );
+  const { locations, pagesCount, isLoading, error } = useLocationList({
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   const [createIsOpen, setCreateIsOpen] = React.useState(false);
   const [selectedItemForUpdate, setSelectedItemForUpdate] =

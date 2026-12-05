@@ -1,8 +1,11 @@
 import type { UseFormSetError } from "react-hook-form";
 import type { ApiError } from "@/shared/types/error.type";
-import type { CreateLocationFormValues } from "./create-location-schema";
+import type { LocationFormValues } from "./location-form-schema";
 
-const fieldByInvalidField: Record<string, keyof CreateLocationFormValues | `address.${keyof CreateLocationFormValues["address"]}`> = {
+const fieldByInvalidField: Record<
+  string,
+  keyof LocationFormValues | `address.${keyof LocationFormValues["address"]}`
+> = {
   name: "name",
   postalcode: "address.postalCode",
   country: "address.country",
@@ -14,12 +17,15 @@ const fieldByInvalidField: Record<string, keyof CreateLocationFormValues | `addr
 };
 
 function normalizeInvalidField(invalidField: string) {
-  return invalidField.replace(/[^a-z]/gi, "").toLowerCase().replace(/^address/, "");
+  return invalidField
+    .replace(/[^a-z]/gi, "")
+    .toLowerCase()
+    .replace(/^address/, "");
 }
 
-export function mapCreateLocationErrorsToForm(
+export function mapLocationErrorsToForm(
   apiErrors: ApiError[],
-  setError: UseFormSetError<CreateLocationFormValues>,
+  setError: UseFormSetError<LocationFormValues>,
 ) {
   const unhandledErrors: ApiError[] = [];
 

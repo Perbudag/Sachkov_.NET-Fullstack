@@ -8,14 +8,23 @@ import {
 } from "@/shared/components/ui/table";
 import { LocationTableItem } from "../types";
 import { addressToString } from "../lib/address-to-string";
+import { Edit, RemoveFormatting, Trash } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
 
 type LocationsTableProps = {
   locations: LocationTableItem[];
+  onEdit: (item: LocationTableItem) => void;
+  onRemove: (item: LocationTableItem) => void;
 };
 
-export function LocationsTable({ locations }: LocationsTableProps) {
+export function LocationsTable({
+  locations,
+  onEdit,
+  onRemove,
+  ...props
+}: LocationsTableProps & React.ComponentProps<"table">) {
   return (
-    <Table>
+    <Table {...props}>
       <TableHeader>
         <TableRow>
           <TableHead>Id</TableHead>
@@ -23,6 +32,7 @@ export function LocationsTable({ locations }: LocationsTableProps) {
           <TableHead>Адрес</TableHead>
           <TableHead>Количество подразделений</TableHead>
           <TableHead>Дата создания</TableHead>
+          <TableHead colSpan={2}></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -38,6 +48,19 @@ export function LocationsTable({ locations }: LocationsTableProps) {
             <TableCell>{location.departmentCount}</TableCell>
             <TableCell>
               {new Date(location.createdAt).toLocaleString()}
+            </TableCell>
+            <TableCell>
+              <Button onClick={() => onEdit(location)} variant={"secondary"}>
+                <Edit />
+              </Button>
+            </TableCell>
+            <TableCell>
+              <Button
+                onClick={() => onRemove(location)}
+                variant={"destructive"}
+              >
+                <Trash />
+              </Button>
             </TableCell>
           </TableRow>
         ))}

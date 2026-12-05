@@ -1,4 +1,4 @@
-import { locationsApi } from "@/entities/locations";
+import { LocationsApi, LocationsQueryOptions } from "@/entities/locations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -6,10 +6,7 @@ export function useCreateLocation() {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
-    mutationFn: locationsApi.create,
-    onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["LocationItems"] });
-    },
+    ...LocationsQueryOptions.createOptions(queryClient),
     onSuccess: () => {
       toast.success("Локация создана");
     },

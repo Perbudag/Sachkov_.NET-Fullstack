@@ -3,10 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import {
-  createLocationSchema,
-  type CreateLocationFormValues,
-  type CreateLocationSubmission,
-} from "../create-location-schema";
+  locationFormSchema,
+  type LocationFormValues,
+  type LocationFormSubmission,
+} from "../location-form-schema";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -29,12 +29,12 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import React from "react";
-import { useCreateLocation } from "../use-create-location";
+import { useCreateLocation } from "../hooks/use-create-location";
 import { isEnvelopeError } from "@/shared/api/axios-instance";
-import { mapCreateLocationErrorsToForm } from "../map-create-location-errors";
+import { mapLocationErrorsToForm } from "../map-create-location-errors";
 import { toast } from "sonner";
 
-const defaultValues: CreateLocationFormValues = {
+const defaultValues: LocationFormValues = {
   name: "",
   address: {
     postalCode: "",
@@ -54,16 +54,12 @@ type Props = {
 
 export function CreateLocationDialog({ open, onOpenChange }: Props) {
   const { createLocation, isPending } = useCreateLocation();
-  const form = useForm<
-    CreateLocationFormValues,
-    unknown,
-    CreateLocationSubmission
-  >({
-    resolver: zodResolver(createLocationSchema),
+  const form = useForm<LocationFormValues, unknown, LocationFormSubmission>({
+    resolver: zodResolver(locationFormSchema),
     defaultValues,
   });
 
-  const onSubmit = (values: CreateLocationSubmission) => {
+  const onSubmit = (values: LocationFormSubmission) => {
     createLocation(values, {
       onSuccess: () => {
         onOpenChange(false);
@@ -71,7 +67,7 @@ export function CreateLocationDialog({ open, onOpenChange }: Props) {
       },
       onError: (error) => {
         if (isEnvelopeError(error)) {
-          const unhandledErrors = mapCreateLocationErrorsToForm(
+          const unhandledErrors = mapLocationErrorsToForm(
             error.apiErrors,
             form.setError,
           );

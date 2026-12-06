@@ -77,7 +77,6 @@ internal static class DbTestData
 
         dbContext.DepartmentLocations.Add(relation);
         await dbContext.SaveChangesAsync(cancellationToken);
-        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public static async Task CreateDepartmentPositionAsync(

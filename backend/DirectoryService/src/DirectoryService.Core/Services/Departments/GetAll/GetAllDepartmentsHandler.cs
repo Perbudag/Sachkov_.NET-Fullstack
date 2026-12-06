@@ -30,11 +30,34 @@ internal class GetAllDepartmentsHandler : IQueryHandler<PageResult<DepartmentLis
         if (!validateResilt.IsValid)
             return validateResilt.ToErrors();
 
-        var departmentQuery = _context.DepartmentsRead;
+        var departmentQuery = _context.DepartmentsRead.IgnoreQueryFilters();
+
+        if(query.IsDeleted != null)
+        {
+            departmentQuery = departmentQuery.Where(d => d.IsDeleted == query.IsDeleted);
+        }
+
+        if(query.ParentId != null)
+        {
+            departmentQuery = departmentQuery.Where(d => d.ParentId == query.ParentId);
+        }
+
+        if (query.Locations != null)
+        {
+            var departmentsId = _context.DepartmentLocationsRead
+                .Where(dl => query.Locations.Contains(dl.LocationId)).Select(dl => dl.DepartmentId);
+
+            departmentQuery = departmentQuery.Where(d => departmentsId.Contains(d.Id));
+        }
 
         if (query.Search != null)
         {
             departmentQuery = departmentQuery.Where(d => EF.Functions.Like((string)(object)d.Name, $"%{query.Search}%"));
+        }
+
+        if (query.ExceptionIds != null)
+        {
+            departmentQuery = departmentQuery.Where(d => !query.ExceptionIds.Contains(d.Id));
         }
 
         var totalCount = await departmentQuery.LongCountAsync(cancellationToken);
@@ -60,7 +83,11 @@ internal class GetAllDepartmentsHandler : IQueryHandler<PageResult<DepartmentLis
             string s when s.Equals(nameof(DepartmentListItemDto.Id), StringComparison.OrdinalIgnoreCase) => d => d.Id,
             string s when s.Equals(nameof(DepartmentListItemDto.Name), StringComparison.OrdinalIgnoreCase) => d => d.Name,
             string s when s.Equals(nameof(DepartmentListItemDto.Slug), StringComparison.OrdinalIgnoreCase) => d => d.Slug,
+            string s when s.Equals(nameof(DepartmentListItemDto.Path), StringComparison.OrdinalIgnoreCase) => d => d.Path,
+            string s when s.Equals(nameof(DepartmentListItemDto.IsDeleted), StringComparison.OrdinalIgnoreCase) => d => d.IsDeleted,
             string s when s.Equals(nameof(DepartmentListItemDto.CreatedAt), StringComparison.OrdinalIgnoreCase) => d => d.CreatedAt,
+            string s when s.Equals(nameof(DepartmentListItemDto.UpdatedAt), StringComparison.OrdinalIgnoreCase) => d => d.UpdatedAt,
+            string s when s.Equals(nameof(DepartmentListItemDto.DeletedAt), StringComparison.OrdinalIgnoreCase) => d => d.DeletedAt!,
             _ => null
         };
 
@@ -82,7 +109,10 @@ internal class GetAllDepartmentsHandler : IQueryHandler<PageResult<DepartmentLis
                 Name: d.Name.ToString(),
                 Slug: d.Slug.ToString(),
                 Path: d.Path.ToString(),
-                CreatedAt: d.CreatedAt
+                IsDeleted: d.IsDeleted,
+                CreatedAt: d.CreatedAt,
+                UpdatedAt: d.UpdatedAt,
+                DeletedAt: d.DeletedAt
             ))
             .ToArrayAsync(cancellationToken);
 
